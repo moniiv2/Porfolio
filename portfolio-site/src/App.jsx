@@ -1,3 +1,5 @@
+import SnakeGame from './Snake Game/SnakeGame';
+
 function App() {
   // colors
   return (
@@ -9,6 +11,8 @@ function App() {
       then projectsss 
       then footer - contact me
        */}
+
+      <SnakeGame />
     </>
   );
 }

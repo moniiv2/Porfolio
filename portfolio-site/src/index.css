@@ -1,5 +1,8 @@
+@import 'tailwindcss';
+
 body {
   background-color: #1d1e2c;
+  color: #dce0d9;
 }
 div {
   border-color: #9684a1;
