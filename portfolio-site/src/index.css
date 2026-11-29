@@ -10,4 +10,8 @@ div {
 button {
   background-color: #dce0d9;
   color: #1d1e2c;
+  /* padding: 7px 4px; */
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
 }
