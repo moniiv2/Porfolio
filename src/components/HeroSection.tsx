@@ -132,7 +132,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               <img
                 src={ASSETS.portraitStudio}
                 alt="Monisola Bello portrait"
-                className="w-full h-full object-cover object-[50%_20%] rounded-full border border-[#171512]"
+                className="w-full h-full object-cover rounded-full border border-[#171512]"
               />
               <span className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full border-2 border-[#171512] bg-[#F6CB43] flex items-center justify-center">
                 <FaIcon name="star" size={12} className="text-[#171512]" />
@@ -178,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <img
             src={ASSETS.portraitStudio}
             alt="Monisola Bello portrait"
-            className="w-16 h-16 object-cover object-[50%_20%] rounded-full border-2 border-[#171512] shadow-brutal-sm -rotate-3"
+            className="w-16 h-16 object-cover rounded-full border-2 border-[#171512] shadow-brutal-sm -rotate-3"
           />
           <FaIcon name="burst" size={18} className="text-[#F6CB43]" />
           <img
