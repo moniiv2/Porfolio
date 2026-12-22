@@ -672,23 +672,6 @@ export const PLAYGROUND_ITEMS: PlaygroundItem[] = [
     ],
   },
   {
-    id: 'folder-timmy',
-    title: 'Desktop Folder Art #1',
-    tag: 'CUSTOM ICON STICKER',
-    year: '2026',
-    description:
-      'One of the custom plaid-and-mascot folder icons sitting right inside my local dev workspace. Good software starts with a cosy desktop.',
-    bg: '#F6CB43',
-    color: '#171512',
-    rotate: 3.2,
-    icon: 'folder-open',
-    type: 'sticker-timmy',
-    details: [
-      'Sourced directly from the monisola/ local workspace assets.',
-      'Proof that engineering folders do not have to look boring.',
-    ],
-  },
-  {
     id: 'the-wheel',
     title: 'The Wheel',
     tag: 'DECISION SPINNER',

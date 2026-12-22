@@ -8,6 +8,7 @@ import { ContactSection } from './components/ContactSection';
 import { CaseStudyPage } from './components/CaseStudyPage';
 import { FaIcon } from './components/FaIcon';
 import { PROFILE, PROJECTS, type ProjectCaseStudy } from './data/portfolioData';
+import { smoothScrollToSection, smoothScrollToTop } from './utils/smoothScroll';
 
 function getProjectFromHash(): ProjectCaseStudy | null {
   const hash = window.location.hash;
@@ -30,7 +31,7 @@ export function App() {
       const found = getProjectFromHash();
       setActiveProject(found);
       if (found) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        smoothScrollToTop();
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -66,25 +67,25 @@ export function App() {
       window.location.hash = `#${section}`;
       setActiveProject(null);
       window.setTimeout(() => {
-        document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
+        smoothScrollToSection(section);
       }, 60);
       return;
     }
     setActiveSection(section);
-    document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
+    smoothScrollToSection(section);
   };
 
   const handleOpenProject = (project: ProjectCaseStudy) => {
     setActiveProject(project);
     window.location.hash = `#/case-study/${project.id}`;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    smoothScrollToTop();
   };
 
   const handleBackToPortfolio = () => {
     setActiveProject(null);
     window.location.hash = '#work';
     window.setTimeout(() => {
-      document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+      smoothScrollToSection('work');
     }, 60);
   };
 
