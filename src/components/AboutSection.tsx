@@ -22,14 +22,14 @@ export const AboutSection: React.FC = () => {
               <div className="overflow-hidden border border-[#171512] aspect-[4/5]">
                 <img
                   src={ASSETS.portraitStudio}
-                  alt="Monisola Bello holding a grid sketchbook and yellow marker"
-                  className="w-full h-full object-cover"
+                  alt="Studio portrait of Monisola Bello"
+                  className="w-full h-full object-cover object-[50%_20%]"
                   loading="lazy"
                 />
               </div>
               <div className="mt-3 flex items-center justify-between px-1">
                 <p className="font-hand text-2xl font-semibold text-[#171512]">
-                  Me + my sketchbook
+                  Hi, that&apos;s me!
                 </p>
                 <span className="font-mono-meta text-[10px] text-[#3c3832]">
                   FIG. 01

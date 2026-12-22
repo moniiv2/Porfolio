@@ -3,12 +3,26 @@ import { FaIcon } from './FaIcon';
 import { HandArrow, TapeStrip } from './ScrapbookElements';
 import { ASSETS, PROFILE } from '../data/portfolioData';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const FIELD_LIMITS = {
+  name: 100,
+  email: 254,
+  subject: 150,
+  message: 2000,
+} as const;
+
 export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
+  const [deliveredName, setDeliveredName] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [website, setWebsite] = useState(''); // Honeypot field
 
   const handleCopyEmail = async () => {
     try {
@@ -21,10 +35,88 @@ export const ContactSection: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const validateForm = (): string | null => {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedSubject = subject.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName) return 'Please enter your name.';
+    if (trimmedName.length > FIELD_LIMITS.name) {
+      return `Name must be ${FIELD_LIMITS.name} characters or fewer.`;
+    }
+    if (!trimmedEmail || !EMAIL_PATTERN.test(trimmedEmail)) {
+      return 'Please enter a valid email address.';
+    }
+    if (trimmedEmail.length > FIELD_LIMITS.email) {
+      return `Email must be ${FIELD_LIMITS.email} characters or fewer.`;
+    }
+    if (trimmedSubject.length > FIELD_LIMITS.subject) {
+      return `Subject must be ${FIELD_LIMITS.subject} characters or fewer.`;
+    }
+    if (trimmedMessage.length < 2) {
+      return 'Please write a short message before sending.';
+    }
+    if (trimmedMessage.length > FIELD_LIMITS.message) {
+      return `Message must be ${FIELD_LIMITS.message} characters or fewer.`;
+    }
+    return null;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
-    setSent(true);
+    if (sending) return;
+
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setSending(true);
+    setError(null);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          subject: subject.trim(),
+          message: message.trim(),
+          website,
+        }),
+      });
+
+      const payload = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+      } | null;
+
+      if (!res.ok || payload?.ok !== true) {
+        throw new Error(
+          payload?.error ||
+            'Could not deliver your note right now. Please try again or email me directly.'
+        );
+      }
+
+      setDeliveredName(name.trim());
+      setName('');
+      setEmail('');
+      setSubject('');
+      setMessage('');
+      setWebsite('');
+      setSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not deliver your note right now. Please try again or email me directly.'
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -98,7 +190,7 @@ export const ContactSection: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="font-sans-editorial text-lg font-bold text-[#171512] hover:text-[#3157D5] underline decoration-2 decoration-[#F6CB43]"
+                  className="font-sans-editorial text-lg font-bold text-[#171512] hover:text-[#3157D5] underline decoration-2 decoration-[#F6CB43] break-all"
                 >
                   {PROFILE.email}
                 </a>
@@ -137,39 +229,60 @@ export const ContactSection: React.FC = () => {
               </div>
 
               {sent ? (
-                <div className="py-10 text-center space-y-4">
-                  <div className="w-16 h-16 mx-auto rounded-full border-2 border-[#171512] bg-[#A9DDC6] flex items-center justify-center shadow-brutal-sm">
-                    <FaIcon name="paper-plane" size={24} className="text-[#171512]" />
+                <div className="py-10 text-center space-y-4 animate-stamp-in">
+                  <div className="w-16 h-16 mx-auto rounded-full border-2 border-[#171512] bg-[#A9DDC6] flex items-center justify-center shadow-brutal-sm -rotate-6">
+                    <FaIcon name="check" size={24} className="text-[#171512]" />
+                  </div>
+                  <div className="inline-block border-2 border-[#171512] bg-[#F6CB43] px-3 py-0.5 font-mono-meta text-[10px] font-bold rotate-1 shadow-brutal-sm">
+                    DISPATCHED · AIRMAIL
                   </div>
                   <h4 className="font-display text-4xl text-[#171512]">
-                    NOTE STAMPED!
+                    NOTE DELIVERED!
                   </h4>
                   <p className="font-hand text-2xl text-[#171512] max-w-md mx-auto">
-                    Thanks {name}! This demo form saved your preview locally — reach out directly via email or GitHub @moniiv2 anytime.
+                    {deliveredName ? `Thanks ${deliveredName}! ` : ''}
+                    Your note has been delivered! I&apos;ll get back to you soon.
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
-                    <a
-                      href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(`Hello from ${name}`)}&body=${encodeURIComponent(message)}`}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#171512] bg-[#171512] text-[#F6CB43] font-mono-meta text-xs font-bold shadow-brutal-sm"
-                    >
-                      <FaIcon name="envelope" size={12} /> OPEN IN MAIL APP
-                    </a>
                     <button
                       type="button"
                       onClick={() => {
                         setSent(false);
-                        setName('');
-                        setEmail('');
-                        setMessage('');
+                        setDeliveredName('');
+                        setError(null);
                       }}
-                      className="px-5 py-2.5 border-2 border-[#171512] bg-white font-mono-meta text-xs font-bold cursor-pointer"
+                      className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#171512] bg-[#171512] text-[#F6CB43] font-mono-meta text-xs font-bold shadow-brutal-sm hover:bg-[#3157D5] hover:text-white transition-colors cursor-pointer"
                     >
+                      <FaIcon name="paper-plane" size={11} />
                       WRITE ANOTHER
                     </button>
+                    <a
+                      href={`mailto:${PROFILE.email}`}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 border-2 border-[#171512] bg-white font-mono-meta text-xs font-bold hover:bg-[#A9DDC6] transition-colors"
+                    >
+                      <FaIcon name="envelope" size={12} /> EMAIL DIRECTLY
+                    </a>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                  {/* Honeypot field for lightweight spam filtering */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -left-[9999px] top-auto w-px h-px overflow-hidden"
+                  >
+                    <label htmlFor="contact-website">Leave this field empty</label>
+                    <input
+                      id="contact-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                    />
+                  </div>
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label
@@ -180,12 +293,18 @@ export const ContactSection: React.FC = () => {
                       </label>
                       <input
                         id="contact-name"
+                        name="name"
                         type="text"
                         required
+                        maxLength={FIELD_LIMITS.name}
+                        disabled={sending}
                         value={name}
-                        onChange={(e) => setName(e.target.value)}
+                        onChange={(e) => {
+                          setName(e.target.value);
+                          if (error) setError(null);
+                        }}
                         placeholder="Ada Lovelace"
-                        className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] transition-colors"
+                        className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] disabled:opacity-60 transition-colors"
                       />
                     </div>
                     <div>
@@ -193,44 +312,109 @@ export const ContactSection: React.FC = () => {
                         htmlFor="contact-email"
                         className="block font-mono-meta text-[11px] font-semibold mb-1.5"
                       >
-                        EMAIL
+                        EMAIL *
                       </label>
                       <input
                         id="contact-email"
+                        name="email"
                         type="email"
+                        required
+                        maxLength={FIELD_LIMITS.email}
+                        disabled={sending}
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => {
+                          setEmail(e.target.value);
+                          if (error) setError(null);
+                        }}
                         placeholder="ada@example.com"
-                        className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] transition-colors"
+                        className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] disabled:opacity-60 transition-colors"
                       />
                     </div>
                   </div>
 
                   <div>
                     <label
-                      htmlFor="contact-message"
+                      htmlFor="contact-subject"
                       className="block font-mono-meta text-[11px] font-semibold mb-1.5"
                     >
-                      MESSAGE *
+                      SUBJECT <span className="text-[#3c3832]/70">(OPTIONAL)</span>
                     </label>
-                    <textarea
-                      id="contact-message"
-                      required
-                      rows={4}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Tell me about the role, project, or wild idea..."
-                      className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] transition-colors resize-y"
+                    <input
+                      id="contact-subject"
+                      name="subject"
+                      type="text"
+                      maxLength={FIELD_LIMITS.subject}
+                      disabled={sending}
+                      value={subject}
+                      onChange={(e) => {
+                        setSubject(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="Role inquiry, collaboration, or just saying hi"
+                      className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] disabled:opacity-60 transition-colors"
                     />
                   </div>
+
+                  <div>
+                    <div className="flex items-baseline justify-between gap-2 mb-1.5">
+                      <label
+                        htmlFor="contact-message"
+                        className="block font-mono-meta text-[11px] font-semibold"
+                      >
+                        MESSAGE *
+                      </label>
+                      <span className="font-mono-meta text-[10px] text-[#3c3832]/75">
+                        {message.length}/{FIELD_LIMITS.message}
+                      </span>
+                    </div>
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      required
+                      rows={4}
+                      maxLength={FIELD_LIMITS.message}
+                      disabled={sending}
+                      value={message}
+                      onChange={(e) => {
+                        setMessage(e.target.value);
+                        if (error) setError(null);
+                      }}
+                      placeholder="Tell me about the role, project, or wild idea..."
+                      className="w-full px-3.5 py-2.5 border-2 border-[#171512] bg-white font-body text-sm focus:bg-[#FFFDF5] disabled:opacity-60 transition-colors resize-y"
+                    />
+                  </div>
+
+                  {error && (
+                    <div
+                      role="alert"
+                      className="border-2 border-[#171512] bg-[#F04C91]/15 px-3.5 py-2.5 font-mono-meta text-[11px] font-semibold text-[#171512] shadow-brutal-sm"
+                    >
+                      {error}
+                    </div>
+                  )}
+
+                  {sending && (
+                    <p
+                      aria-live="polite"
+                      className="font-hand text-xl font-bold text-[#3157D5] flex items-center gap-2"
+                    >
+                      <span className="inline-block w-2 h-2 rounded-full bg-[#3157D5] animate-status-ping" />
+                      Sending your note...
+                    </p>
+                  )}
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2.5 px-7 py-3.5 border-2 border-[#171512] bg-[#171512] text-[#F7F6F2] font-mono-meta text-xs font-bold shadow-brutal hover:bg-[#3157D5] transition-colors cursor-pointer"
+                      disabled={sending}
+                      className="inline-flex items-center gap-2.5 px-7 py-3.5 border-2 border-[#171512] bg-[#171512] text-[#F7F6F2] font-mono-meta text-xs font-bold shadow-brutal hover:bg-[#3157D5] disabled:opacity-70 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
-                      <FaIcon name="paper-plane" size={12} className="text-[#F6CB43]" />
-                      SEND NOTE
+                      <FaIcon
+                        name="paper-plane"
+                        size={12}
+                        className={`text-[#F6CB43] ${sending ? 'animate-send-bob' : ''}`}
+                      />
+                      {sending ? 'SENDING YOUR NOTE...' : 'SEND NOTE'}
                     </button>
                     <HandArrow direction="right" className="w-12 h-6 hidden sm:block" stroke="#F04C91" />
                     <div className="flex items-center gap-2">
@@ -253,13 +437,13 @@ export const ContactSection: React.FC = () => {
                         <FaIcon name="linkedin" size={15} />
                       </a>
                       <a
-                        href={PROFILE.twitterUrl}
+                        href={PROFILE.whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="X Twitter"
-                        className="w-10 h-10 border-2 border-[#171512] bg-[#F04C91] text-white flex items-center justify-center shadow-brutal-sm hover:-translate-y-0.5 transition-transform"
+                        aria-label="WhatsApp"
+                        className="w-10 h-10 border-2 border-[#171512] bg-[#25D366] text-white flex items-center justify-center shadow-brutal-sm hover:-translate-y-0.5 transition-transform"
                       >
-                        <FaIcon name="x-twitter" size={15} />
+                        <FaIcon name="whatsapp" size={17} />
                       </a>
                     </div>
                   </div>

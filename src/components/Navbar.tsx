@@ -105,13 +105,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             <FaIcon name="linkedin" size={13} />
           </a>
           <a
-            href={PROFILE.twitterUrl}
+            href={PROFILE.whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            aria-label="X / Twitter profile"
-            className="w-8 h-8 rounded-full border-2 border-[#171512] bg-[#F7F6F2] text-[#171512] flex items-center justify-center hover:bg-[#F04C91] hover:text-white transition-colors"
+            aria-label="WhatsApp"
+            className="w-8 h-8 rounded-full border-2 border-[#171512] bg-[#F7F6F2] text-[#171512] flex items-center justify-center hover:bg-[#25D366] hover:text-white transition-colors"
           >
-            <FaIcon name="x-twitter" size={13} />
+            <FaIcon name="whatsapp" size={14} />
           </a>
 
           <button

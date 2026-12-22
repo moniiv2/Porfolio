@@ -310,6 +310,31 @@ body {
   }
 }
 
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) rotate(-3deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) rotate(0.8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes send-bob {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(3px, -2px) rotate(-8deg);
+  }
+}
+
 .animate-float {
   animation: gentle-float 5.2s ease-in-out infinite;
 }
@@ -330,12 +355,22 @@ body {
   animation: slow-spin 22s linear infinite;
 }
 
+.animate-stamp-in {
+  animation: stamp-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-send-bob {
+  animation: send-bob 0.8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-float-delayed,
   .animate-status-ping,
   .animate-page-in,
-  .animate-slow-spin {
+  .animate-slow-spin,
+  .animate-stamp-in,
+  .animate-send-bob {
     animation: none !important;
   }
 }
