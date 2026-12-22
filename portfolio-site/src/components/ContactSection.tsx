@@ -6,6 +6,8 @@ import { ASSETS, PROFILE } from '../data/portfolioData';
 export const ContactSection: React.FC = () => {
   const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -21,10 +23,35 @@ export const ContactSection: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !message.trim()) return;
-    setSent(true);
+    if (!name.trim() || !message.trim() || sending) return;
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const payload = (await res.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(payload?.error || 'Could not deliver note right now.');
+      }
+      setSent(true);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not deliver note right now. Please try email or WhatsApp.'
+      );
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -142,10 +169,10 @@ export const ContactSection: React.FC = () => {
                     <FaIcon name="paper-plane" size={24} className="text-[#171512]" />
                   </div>
                   <h4 className="font-display text-4xl text-[#171512]">
-                    NOTE STAMPED!
+                    NOTE DELIVERED!
                   </h4>
                   <p className="font-hand text-2xl text-[#171512] max-w-md mx-auto">
-                    Thanks {name}! This demo form saved your preview locally — reach out directly via email or GitHub @moniiv2 anytime.
+                    Thanks {name}! Your note just landed straight in my Discord inbox. I&apos;ll get back to you soon!
                   </p>
                   <div className="flex flex-wrap justify-center gap-3 pt-2">
                     <a
@@ -224,13 +251,23 @@ export const ContactSection: React.FC = () => {
                     />
                   </div>
 
+                  {error && (
+                    <div
+                      role="alert"
+                      className="border-2 border-[#171512] bg-[#F04C91]/15 px-3.5 py-2.5 font-mono-meta text-[11px] font-semibold text-[#171512]"
+                    >
+                      {error}
+                    </div>
+                  )}
+
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2.5 px-7 py-3.5 border-2 border-[#171512] bg-[#171512] text-[#F7F6F2] font-mono-meta text-xs font-bold shadow-brutal hover:bg-[#3157D5] transition-colors cursor-pointer"
+                      disabled={sending}
+                      className="inline-flex items-center gap-2.5 px-7 py-3.5 border-2 border-[#171512] bg-[#171512] text-[#F7F6F2] font-mono-meta text-xs font-bold shadow-brutal hover:bg-[#3157D5] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
                     >
                       <FaIcon name="paper-plane" size={12} className="text-[#F6CB43]" />
-                      SEND NOTE
+                      {sending ? 'SENDING...' : 'SEND NOTE'}
                     </button>
                     <HandArrow direction="right" className="w-12 h-6 hidden sm:block" stroke="#F04C91" />
                     <div className="flex items-center gap-2">
@@ -253,13 +290,13 @@ export const ContactSection: React.FC = () => {
                         <FaIcon name="linkedin" size={15} />
                       </a>
                       <a
-                        href={PROFILE.twitterUrl}
+                        href={PROFILE.whatsappUrl}
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="X Twitter"
-                        className="w-10 h-10 border-2 border-[#171512] bg-[#F04C91] text-white flex items-center justify-center shadow-brutal-sm hover:-translate-y-0.5 transition-transform"
+                        aria-label="WhatsApp"
+                        className="w-10 h-10 border-2 border-[#171512] bg-[#25D366] text-white flex items-center justify-center shadow-brutal-sm hover:-translate-y-0.5 transition-transform"
                       >
-                        <FaIcon name="x-twitter" size={15} />
+                        <FaIcon name="whatsapp" size={17} />
                       </a>
                     </div>
                   </div>

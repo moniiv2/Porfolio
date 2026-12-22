@@ -30,11 +30,12 @@ export const PROFILE = {
   location: 'Lagos / Remote',
   availability: 'Open to new opportunities',
   // Replace with your preferred public contact email anytime
-  email: 'hello@monisolabello.dev',
+  email: 'bellomonisola867@gmail.com',
   githubUrl: 'https://github.com/moniiv2',
-  // Update LinkedIn/X URLs with your real handles when ready
-  linkedinUrl: 'https://github.com/moniiv2',
-  twitterUrl: 'https://github.com/moniiv2',
+  // Update LinkedIn and WhatsApp links with your real handles/number
+  linkedinUrl: 'https://www.linkedin.com/in/monisola-bello-293b642bb',
+  whatsappUrl: 'https://wa.me/', // e.g. https://wa.me/234XXXXXXXXXX
+  discordUrl: 'https://discord.com/users/733816957454778428',
   heroHeadline:
     'I build digital experiences that feel joyful, sharp, and human.',
   bioParagraphs: [
