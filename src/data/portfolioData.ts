@@ -24,7 +24,7 @@ export const PROFILE = {
   lastName: 'BELLO',
   initials: 'MB',
   role: 'Full Stack Software Engineer',
-  subRole: 'CS Graduate · 4.42 CGPA',
+  subRole: 'Code, craft & curiosity',
   university: 'Kwara State University',
   location: 'Lagos / Remote',
   availability: 'Open to new opportunities',
@@ -33,14 +33,14 @@ export const PROFILE = {
   githubUrl: 'https://github.com/moniiv2',
   // Update LinkedIn and WhatsApp links with your real handles/number
   linkedinUrl: 'https://www.linkedin.com/in/monisola-bello-293b642bb',
-  whatsappUrl: 'https://wa.me/', // e.g. https://wa.me/234XXXXXXXXXX
+  whatsappUrl: 'https://wa.me/2348074215523?s=p', // e.g. https://wa.me/234XXXXXXXXXX
   discordUrl: 'https://discord.com/users/733816957454778428',
   heroHeadline:
     'I build digital experiences that feel joyful, sharp, and human.',
   bioParagraphs: [
-    "Hey! I'm Monisola — a Computer Science graduate (4.42 CGPA) from Kwara State University and a Full Stack Software Engineer who genuinely loves sweating the details.",
-    "My motto is simple: always breaking, fixing, and learning. Whether I'm engineering an AI-powered PDF study tool, hooking up voice detection for a pixel-art biplane, or wrapping up a holiday card app that actually lands in someone's inbox, I want every pixel to feel alive.",
-    'I care deeply about the sweet spot between solid engineering and playful editorial craft — software that works cleanly under the hood and still makes you smile when you click a button.',
+    "Hey! I'm Monisola — a Full Stack Software Engineer and curious builder who turns quirky ideas into thoughtful web apps and sweats every tiny detail along the way.",
+    'My motto is simple: always breaking, fixing, and learning. From wiring up AI-powered PDF study decks and voice-controlled pixel planes to crafting holiday cards that actually land in an inbox, I love projects that refuse to feel boring.',
+    'I live for the sweet spot where clean engineering meets playful editorial craft — software that runs smoothly under the hood and still makes you smile when you click a button.',
   ],
 };
 
